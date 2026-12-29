@@ -37,6 +37,11 @@ if (mode === "source") {
   const app = await read("src/App.vue");
   const main = await read("src/main.ts");
   const homeView = await read("src/views/HomeView.vue");
+  const theme = await read("src/ThemePicker.vue");
+  expect(main.includes("createOnyx(") && main.includes("sit-onyx/style.css"), "Onyx setup missing");
+  expect(app.includes("<OnyxNavBar") && theme.includes("<OnyxColorSchemeDialog"), "Onyx navigation or theme selection missing");
+  expect(homeView.includes("<OnyxCard") && homeView.includes("<OnyxHeadline"), "Onyx homepage components missing");
+  expect(homeView.includes('href="https://elchi.dev/de/"') && homeView.indexOf("https://elchi.dev/de/") < homeView.indexOf("https://lurkguard.com/"), "Sponsor order or URL missing");
   const legalView = await read("src/views/LegalView.vue");
   const content = await read("src/content.ts");
   for (const route of ["impressum", "datenschutz", "nutzungsbedingungen", "datenloeschung"]) {
@@ -44,6 +49,12 @@ if (mode === "source") {
   }
   expect(homeView.includes("v-for=\"project in projects\"") && homeView.includes("v-for=\"profile in profiles\""), "Vue content lists missing");
   expect(legalView.includes("Noch unvollständig") && legalView.includes("[DEINE ANGABE:") && legalView.includes("[PRÜFEN:"), "Required legal placeholders missing");
+  const deletionSection = legalView.split("Konto oder weitere Daten löschen lassen")[1]?.split("</section>")[0];
+  expect(legalView.includes('href="https://app.byangama.de/account"') && legalView.includes("Löschung prüfen"),
+    "Account deletion link missing");
+  expect(deletionSection?.includes('href="mailto:angamavt@gmail.com?subject=SMMC%20L%C3%B6schanfrage">angamavt@gmail.com</OnyxLink>')
+    && !deletionSection.includes("legal-missing") && !legalView.includes("Für Konto- und Datenlöschung fehlt"),
+    "Deletion request contact missing");
   for (const url of ["https://pokedex.byangama.de/", "https://app.byangama.de/", "https://www.twitch.tv/angama666"]) {
     expect(content.includes(url), `Missing public link ${url}`);
   }
