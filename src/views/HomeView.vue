@@ -26,6 +26,21 @@ import { profiles, projects } from "../content";
           <span class="project-arrow" aria-hidden="true">↗</span>
         </a>
       </div>
+
+      <aside id="lurkguard" class="support-ad" aria-labelledby="werbehinweis">
+        <a class="studio-logo" href="https://elchi.dev/de/" target="_blank" rel="sponsored noopener noreferrer" title="Zur Website von Elchi Studios">
+          <img src="../assets/elchi-studios-logo.png" width="104" height="104" alt="Zur Website von Elchi Studios" />
+        </a>
+        <div class="support-heading">
+          <p id="werbehinweis">Unterstützungswerbung</p>
+          <h3>Lurkguard <small>von Elchi Studios</small></h3>
+        </div>
+        <p>Erkenne Viewbots und Followbots auf deinem Twitch-Kanal.</p>
+        <a class="support-action" href="https://lurkguard.com/" target="_blank" rel="sponsored noopener noreferrer">
+          <img src="../assets/lurkguard.svg" width="24" height="24" alt="" />
+          Zu Lurkguard <span aria-hidden="true">↗</span>
+        </a>
+      </aside>
     </div>
   </section>
 
