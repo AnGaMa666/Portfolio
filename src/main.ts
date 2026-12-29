@@ -1,4 +1,7 @@
 import { createApp } from "vue";
+import { createOnyx } from "sit-onyx";
+import deDE from "sit-onyx/locales/de-DE.json";
+import "sit-onyx/style.css";
 import App from "./App.vue";
 import type { Page } from "./content";
 import "./styles.css";
@@ -29,4 +32,6 @@ if (page !== "home") {
   document.querySelector('link[rel="canonical"]')?.setAttribute("href", `https://byangama.de${path}`);
 }
 
-createApp(App, { page }).mount(root);
+const app = createApp(App, { page });
+app.use(createOnyx({ i18n: { locale: "de-DE", messages: { "de-DE": deDE } } }));
+app.mount(root);
