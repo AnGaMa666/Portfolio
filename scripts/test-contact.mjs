@@ -30,11 +30,18 @@ try {
     [Response.json({ accepted: "true" }), "unavailable"],
     [new Response('{"accepted":true}', { headers: { "Content-Type": "text/html" } }), "unavailable"],
     [Response.json({ accepted: false }, { status: 422 }), "invalid"],
-    [Response.json({ accepted: false }, { status: 429 }), "limited"],
     [Response.json({ accepted: true }, { status: 503 }), "unavailable"],
   ]) {
     response = reply;
-    assert.equal(await sendContact(input), result);
+    assert.deepEqual(await sendContact(input), { status: result });
+  }
+
+  for (const [seconds, retryMinutes] of [
+    ["3600", 60], ["900", 15], ["61", 2], ["1", 1], [undefined, null], ["0", null], ["later", null],
+  ]) {
+    const headers = seconds === undefined ? {} : { "Retry-After": seconds };
+    response = Response.json({ accepted: false }, { status: 429, headers });
+    assert.deepEqual(await sendContact(input), { status: "limited", retryMinutes });
   }
 
   response = new TypeError("Connection unavailable");

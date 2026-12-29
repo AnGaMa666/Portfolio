@@ -66,7 +66,8 @@ const title = computed(() => ({
         <p>Für Datenschutzanfragen erreichst du mich unter <OnyxLink target="_self" :href="'mailto:' + contactEmail">{{ contactEmail }}</OnyxLink> oder über das <OnyxLink href="/kontakt?thema=datenschutz">Kontaktformular für Datenschutzanfragen</OnyxLink>.</p>
         <OnyxHeadline id="kontakt" is="h3">E-Mail und Kontaktformular</OnyxHeadline>
         <p>Für die Bearbeitung und Beantwortung deiner Anfrage nutze ich deine E-Mail-Adresse, das Thema und den Inhalt deiner Nachricht. Das Formular übermittelt diese Angaben an den SMMC-Server unter api.byangama.de. Der Server versendet die Nachricht über eine authentifizierte SMTP-Verbindung zu STRATO an mein Gmail-Postfach bei Google. Die Korrespondenz bleibt im Postfach, solange sie für die Bearbeitung, Rückfragen oder bestehende Aufbewahrungspflichten nötig ist.</p>
-        <p>Zum Schutz vor Missbrauch begrenzt der Server die Anzahl der Anfragen innerhalb von 15 Minuten. Dafür hält er die Zeitpunkte und eine aus der IP-Adresse abgeleitete Kennung vorübergehend im Arbeitsspeicher. Für die Zugriffsprotokolle des Servers gelten die Angaben in Abschnitt 2.</p>
+        <p>Zum Schutz vor Missbrauch zählt der Server pro IP-Adresse bis zu fünf gültige Versandversuche innerhalb von 60 Minuten. Mit dem fünften Versuch beginnt eine einstündige Pause. Abgewiesene Anfragen verlängern sie nicht. Danach stehen wieder fünf Versuche zur Verfügung.</p>
+        <p>Zusätzlich begrenzt der Server die Gesamtzahl der Versandversuche aller Nutzer innerhalb von 15 Minuten. Für diese Prüfungen hält er Zeitpunkte und eine aus der IP-Adresse abgeleitete Kennung vorübergehend im Arbeitsspeicher. Informationen zu den Zugriffsprotokollen findest du in Abschnitt 2.</p>
       </section>
       <section>
         <OnyxHeadline is="h2">2. Hosting und Seitenaufrufe</OnyxHeadline>
