@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { contactEmail } from "../content";
 import { OnyxAccordion, OnyxAccordionItem, OnyxHeadline, OnyxInfoCard, OnyxLink } from "sit-onyx";
 
 type LegalPage = "impressum" | "datenschutz" | "nutzungsbedingungen" | "datenloeschung";
@@ -28,7 +29,7 @@ const title = computed(() => ({
           <div><dt>Öffentlicher Auftritt</dt><dd>AnGaMa</dd></div>
           <div><dt>Anbieter</dt><dd class="legal-missing">[DEINE ANGABE: rechtlich zutreffende Anbieterbezeichnung und gegebenenfalls Rechtsform und Vertretung]</dd></div>
           <div><dt>Ladungsfähige Anschrift</dt><dd class="legal-missing">[DEINE ANGABE: freigegebene Geschäfts- oder Zustellanschrift einschließlich nötiger Adresszusätze]</dd></div>
-          <div><dt>Kontakt</dt><dd class="legal-missing">[DEINE ANGABE: öffentliche E-Mail-Adresse und Weg für eine schnelle, direkte Kontaktaufnahme]</dd></div>
+          <div><dt>Kontakt</dt><dd><OnyxLink target="_self" :href="'mailto:' + contactEmail">{{ contactEmail }}</OnyxLink><br /><OnyxLink href="/kontakt">Kontaktformular</OnyxLink></dd></div>
           <div><dt>Datenlöschung</dt><dd>Für Löschanfragen gibt es eine <OnyxLink href="/datenloeschung">Anleitung mit E-Mail-Kontakt</OnyxLink>.</dd></div>
           <div><dt>Weitere Angaben</dt><dd class="legal-missing">[PRÜFEN: soweit zutreffend Register und Registernummer, Umsatzsteuer-ID oder Wirtschafts-ID, zuständige Aufsicht und berufsbezogene Angaben]</dd></div>
           <div><dt>Redaktionelle Verantwortung</dt><dd class="legal-missing">[PRÜFEN: ob journalistisch-redaktionelle Angebote vorliegen und Angaben nach § 18 Abs. 2 MStV erforderlich sind]</dd></div>
@@ -62,8 +63,10 @@ const title = computed(() => ({
       <section>
         <OnyxHeadline is="h2">1. Verantwortlicher und Kontakt</OnyxHeadline>
         <p>Diese Hinweise gelten für byangama.de, die Web-App unter app.byangama.de und die SMMC-Schnittstelle unter api.byangama.de. Die Identität des Verantwortlichen ist im <OnyxLink href="/impressum">Impressum</OnyxLink> noch zu ergänzen.</p>
-        <p class="legal-missing">[DEINE ANGABE: erreichbare Kontaktadresse für alle Datenschutzanfragen und gegebenenfalls Kontakt des Datenschutzbeauftragten]</p>
-        <p>Für die <OnyxLink href="/datenloeschung">Löschung deines Kontos oder einzelner Daten</OnyxLink> kannst du bereits den dort angegebenen E-Mail-Kontakt nutzen.</p>
+        <p>Für Datenschutzanfragen erreichst du mich unter <OnyxLink target="_self" :href="'mailto:' + contactEmail">{{ contactEmail }}</OnyxLink> oder über das <OnyxLink href="/kontakt?thema=datenschutz">Kontaktformular für Datenschutzanfragen</OnyxLink>.</p>
+        <OnyxHeadline id="kontakt" is="h3">E-Mail und Kontaktformular</OnyxHeadline>
+        <p>Für die Bearbeitung und Beantwortung deiner Anfrage nutze ich deine E-Mail-Adresse, das Thema und den Inhalt deiner Nachricht. Das Formular schickt diese Angaben über STRATO an mein Gmail-Postfach bei Google. Es legt keine Kopie deiner Nachricht in einer Datenbank an. Die Korrespondenz bleibt im Postfach, solange sie für die Bearbeitung, Rückfragen oder bestehende Aufbewahrungspflichten nötig ist.</p>
+        <p>Um den Versand vor Missbrauch zu schützen, zählt der Server Anfragen innerhalb von 15 Minuten. Dafür speichert er Zeitpunkte und eine aus der IP-Adresse abgeleitete Kennung in einer temporären Datei. Ältere Einträge werden bei der nächsten gültigen Anfrage bereinigt.</p>
       </section>
       <section>
         <OnyxHeadline is="h2">2. Hosting und Seitenaufrufe</OnyxHeadline>
@@ -130,19 +133,19 @@ const title = computed(() => ({
       </section>
       <section>
         <OnyxHeadline is="h2">7. Empfänger, Drittstaaten und Speicherdauer</OnyxHeadline>
-        <p>STRATO verarbeitet die technischen Daten für Webhosting und Serverbetrieb sowie Empfängeradresse und Nachricht beim Versand von Systemmails. Löschanfragen an das angegebene Gmail-Postfach werden über Google zugestellt. Bei der Nutzung der in Abschnitt 4 beschriebenen Funktionen erhalten die jeweiligen Dienste die dafür übermittelten Daten.</p>
+        <p>STRATO verarbeitet die technischen Daten für Webhosting und Serverbetrieb sowie Empfängeradresse und Nachricht beim Versand von Systemmails. Die Verarbeitung von Kontaktanfragen ist in Abschnitt 1 beschrieben. Bei der Nutzung der in Abschnitt 4 beschriebenen Funktionen erhalten die jeweiligen Dienste die dafür übermittelten Daten.</p>
         <OnyxHeadline is="h3">Kündigungen und Abrechnungstests</OnyxHeadline>
         <p>Das <OnyxLink href="https://app.byangama.de/kuendigen" target="_self" :with-external-icon="false">Kündigungsformular im Testbetrieb</OnyxLink> erfasst auch ohne Anmeldung die eingegebenen Angaben zur Person, E-Mail-Adresse, Vertragsnummer und Kündigungsart sowie gegebenenfalls Grund und Wunschtermin. Zum Vorgang gehören Eingangszeit, Vorgangsnummer und Bearbeitungsstand. Die Angaben dienen der Bestätigung und manuellen Prüfung. Der getrennte Posteingang wird regelmäßig bereinigt, wenn die Bearbeitung mehr als 90 Tage zurückliegt. Die Frist beginnt mit der Bearbeitung.</p>
         <p>Für Abrechnungstests wird Stripe in einer Testumgebung eingesetzt. SMMC speichert dabei technische Kennungen und Verweise auf Testbelege. Der Test erzeugt keine echte Zahlung. Verwende dafür ausschließlich Testdaten.</p>
         <OnyxHeadline is="h3">Sicherungen und Datenübermittlung</OnyxHeadline>
         <p>Die Datenbank wird täglich gesichert. Nach einer erfolgreichen Sicherung bereinigt das Sicherungsskript ältere lokale Kopien. Die Voreinstellung beträgt 14 Tage. Wegen der Zählung voller Tage werden Kopien frühestens nach 15 vollen Tagen entfernt. Bei ausbleibenden Sicherungen kann es länger dauern. Eine Kontolöschung entfernt Daten aus bestehenden Sicherungen daher nicht sofort.</p>
         <p>Einzelne Dienstleister können Daten außerhalb des Europäischen Wirtschaftsraums verarbeiten. Welche Übermittlungen stattfinden, hängt auch von den genutzten Diensten ab.</p>
-        <p class="legal-missing">[DEINE ANGABE/PRÜFEN: weitere Dienstleister und Vertragsunterlagen, tatsächliche Drittländer und Garantien sowie Rechtsgrundlagen je Funktion]</p>
+        <p class="legal-missing">[DEINE ANGABE/PRÜFEN: gegebenenfalls Datenschutzbeauftragter, weitere Dienstleister und Vertragsunterlagen, tatsächliche Drittländer und Garantien sowie Rechtsgrundlagen je Funktion]</p>
         <p class="legal-missing">[PRÜFEN: Fristen für Sicherheitsdaten, inaktive Konten, alte Einladungen und Verbindungen nach externem Widerruf sowie zusätzliche Sicherungskopien]</p>
       </section>
       <section>
         <OnyxHeadline is="h2">8. Deine Rechte</OnyxHeadline>
-        <p>Du kannst je nach Fall Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit oder Widerspruch verlangen. Eine Einwilligung kannst du jederzeit für die Zukunft widerrufen. Du kannst dich bei einer Datenschutzaufsichtsbehörde beschweren. Der allgemeine Datenschutzkontakt in Abschnitt 1 ist noch offen. Für Löschanfragen erreichst du uns unter <OnyxLink target="_self" href="mailto:angamavt@gmail.com?subject=SMMC%20L%C3%B6schanfrage">angamavt@gmail.com</OnyxLink>. Die <OnyxLink href="/datenloeschung">Anleitung zur Datenlöschung</OnyxLink> beschreibt, wie du dein Konto selbst löschst oder eine Verbindung trennst.</p>
+        <p>Du kannst je nach Fall Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit oder Widerspruch verlangen. Eine Einwilligung kannst du jederzeit für die Zukunft widerrufen. Du kannst dich bei einer Datenschutzaufsichtsbehörde beschweren. Anfragen kannst du an <OnyxLink target="_self" :href="'mailto:' + contactEmail">{{ contactEmail }}</OnyxLink> oder über das <OnyxLink href="/kontakt?thema=datenschutz">Kontaktformular</OnyxLink> richten. Die <OnyxLink href="/datenloeschung">Anleitung zur Datenlöschung</OnyxLink> beschreibt, wie du dein Konto löschst oder eine Verbindung trennst.</p>
       </section>
     </template>
 
@@ -164,7 +167,8 @@ const title = computed(() => ({
       <section>
         <OnyxHeadline is="h2">4. Testphase, Änderungen und Verfügbarkeit</OnyxHeadline>
         <p>Während der Testphase können sich Funktionen ändern oder zeitweise ausfallen. Eine bestimmte Verfügbarkeit oder die dauerhafte Bereitstellung einzelner Testfunktionen ist derzeit nicht zugesagt.</p>
-        <p class="legal-missing">[PRÜFEN: allgemeiner Supportkontakt, Regeln für Sperren und Änderungen, Haftung sowie späterer Leistungsumfang]</p>
+        <p>Bei Fragen zu SMMC oder Problemen mit deinem Konto erreichst du den Support unter <OnyxLink target="_self" :href="'mailto:' + contactEmail">{{ contactEmail }}</OnyxLink> oder über das <OnyxLink href="/kontakt?thema=smmc">Supportformular</OnyxLink>.</p>
+        <p class="legal-missing">[PRÜFEN: Regeln für Sperren und Änderungen, Haftung sowie späterer Leistungsumfang]</p>
       </section>
       <section>
         <OnyxHeadline is="h2">5. Entgelte und Beendigung</OnyxHeadline>
@@ -178,7 +182,7 @@ const title = computed(() => ({
     </template>
 
     <template v-else>
-      <OnyxInfoCard color="info">Du kannst dein SMMC-Konto selbst löschen. Für einzelne Daten oder bei fehlendem Zugang erreichst du uns per E-Mail.</OnyxInfoCard>
+      <OnyxInfoCard color="info">Du kannst dein SMMC-Konto selbst löschen. Für einzelne Daten oder bei fehlendem Zugang erreichst du uns per E-Mail oder Kontaktformular.</OnyxInfoCard>
       <section>
         <OnyxHeadline is="h2">Konto selbst löschen</OnyxHeadline>
         <p>Öffne in SMMC <OnyxLink target="_self" :with-external-icon="false" href="https://app.byangama.de/account">Mein Konto</OnyxLink> und wähle „Löschung prüfen“. Sichere vorher alle Inhalte, die du behalten möchtest. Sobald du mit deinem Passwort und dem Wort „LÖSCHEN“ bestätigst, entfernt SMMC deine Anmeldung, deine Sitzungen und die Inhalte deiner persönlichen Workspaces dauerhaft aus dem aktiven System. Du verlierst sofort den Zugriff. Bei gemeinsam genutzten eigenen Workspaces musst du zuerst die Verantwortung übertragen.</p>
@@ -193,7 +197,7 @@ const title = computed(() => ({
       <section>
         <OnyxHeadline is="h2">Konto oder weitere Daten löschen lassen</OnyxHeadline>
         <p>Schreibe von der E-Mail-Adresse deines SMMC-Kontos an
-          <OnyxLink target="_self" href="mailto:angamavt@gmail.com?subject=SMMC%20L%C3%B6schanfrage">angamavt@gmail.com</OnyxLink>.
+          <OnyxLink target="_self" :href="'mailto:' + contactEmail + '?subject=SMMC%20L%C3%B6schanfrage'">{{ contactEmail }}</OnyxLink> oder nutze das <OnyxLink href="/kontakt?thema=loeschung">Formular für Löschanfragen</OnyxLink>.
           Gib an, ob du dein gesamtes Konto oder nur bestimmte Daten löschen lassen möchtest. Sende keine Passwörter, Zugangstoken oder Ausweiskopien.</p>
         <p>Wir prüfen deine Anfrage manuell. Der Versand der E-Mail löscht dein Konto noch nicht. Du erhältst eine Rückmeldung zur Löschung und zu möglichen Aufbewahrungspflichten.</p>
       </section>

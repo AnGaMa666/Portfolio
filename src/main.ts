@@ -11,6 +11,7 @@ if (!root) throw new Error("Portfolio mount point is missing");
 
 const pages: Record<string, Page> = {
   "/": "home",
+  "/kontakt": "kontakt",
   "/impressum": "impressum",
   "/datenschutz": "datenschutz",
   "/nutzungsbedingungen": "nutzungsbedingungen",
@@ -21,6 +22,7 @@ const page = pages[path] ?? "not-found";
 
 if (page !== "home") {
   const titles: Record<Exclude<Page, "home">, string> = {
+    kontakt: "Kontakt",
     impressum: "Impressum",
     datenschutz: "Datenschutz",
     nutzungsbedingungen: "Nutzungsbedingungen",
