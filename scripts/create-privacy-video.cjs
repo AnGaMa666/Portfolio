@@ -1,16 +1,18 @@
-/* One-time asset generator: npm install --no-save playwright, then node scripts/create-privacy-video.cjs. */
-const { writeFile } = require("node:fs/promises");
+/* One-time asset generator. Requires Playwright, Chromium and ffmpeg with libvpx-vp9. */
+const { readFile } = require("node:fs/promises");
 const { resolve } = require("node:path");
+const { execFileSync } = require("node:child_process");
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 
-const edge = process.env.EDGE_EXECUTABLE || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+const executablePath = process.env.EDGE_EXECUTABLE || process.env.CHROME_EXECUTABLE;
 const output = resolve(__dirname, "../public/privacy-explainer.webm");
 
 (async () => {
-  const browser = await chromium.launch({ headless: true, executablePath: edge });
+  const browser = await chromium.launch({ headless: true, executablePath });
   try {
-    const page = await browser.newPage();
-    const dataUrl = await page.evaluate(async () => {
+    const page = await browser.newPage({ colorScheme: "light" });
+    await page.addStyleTag({ content: await readFile(resolve(__dirname, "../src/styles.css"), "utf8") });
+    const frames = await page.evaluate(() => {
       const slides = [
         ["Datenschutz bei SMMC", "Kurz erklärt · Stand Oktober 2026"],
         ["Dein Konto", "Für den Zugang verarbeitet SMMC E-Mail-Adresse, Benutzernamen, Anzeigenamen, Passwort-Hash und Sitzungsdaten."],
@@ -23,14 +25,19 @@ const output = resolve(__dirname, "../public/privacy-explainer.webm");
       canvas.height = 720;
       const context = canvas.getContext("2d");
       if (!context) throw new Error("Canvas unavailable");
-      const mimeType = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
-        .find(type => MediaRecorder.isTypeSupported(type));
-      if (!mimeType) throw new Error("WebM recording unavailable");
-      const stream = canvas.captureStream(12);
-      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 900_000 });
-      const chunks = [];
-      recorder.addEventListener("dataavailable", event => { if (event.data.size) chunks.push(event.data); });
-      const stopped = new Promise(resolve => recorder.addEventListener("stop", resolve, { once: true }));
+      const color = (token) => {
+        document.body.style.color = "var(--onyx-color-" + token + ")";
+        return getComputedStyle(document.body).color;
+      };
+      const palette = {
+        page: color("base-background-tinted"),
+        surface: color("base-background-blank"),
+        ink: color("text-icons-neutral-intense"),
+        muted: color("text-icons-neutral-medium"),
+        accent: color("text-icons-primary-intense"),
+        primary: color("base-primary-600"),
+        border: color("component-border-neutral"),
+      };
       const wrap = (value, maxWidth) => {
         const lines = [];
         let line = "";
@@ -42,45 +49,49 @@ const output = resolve(__dirname, "../public/privacy-explainer.webm");
         if (line) lines.push(line);
         return lines;
       };
-      const draw = (index) => {
-        const [title, body] = slides[index];
-        context.fillStyle = "#f4f1e9";
-        context.fillRect(0, 0, 1280, 720);
-        context.fillStyle = "#242521";
-        context.font = "700 26px Arial";
-        context.fillText("AnGaMa / SMMC", 92, 102);
-        context.fillStyle = "#d75638";
-        context.fillRect(92, 168, 84, 8);
-        context.fillStyle = "#242521";
-        context.font = "58px Georgia";
-        wrap(title, 1080).forEach((line, row) => context.fillText(line, 92, 275 + row * 75));
-        context.font = "32px Arial";
-        wrap(body, 1050).forEach((line, row) => context.fillText(line, 92, 390 + row * 46));
-        context.font = "22px Arial";
-        context.fillStyle = "#5d5f58";
-        context.fillText(`Datenschutz · ${index + 1} / ${slides.length}`, 92, 654);
-        context.fillStyle = "#d75638";
-        context.fillRect(92, 675, (1096 * (index + 1)) / slides.length, 5);
-      };
-      draw(0);
-      recorder.start(200);
-      for (let index = 0; index < slides.length; index++) {
-        draw(index);
-        await new Promise(resolve => setTimeout(resolve, 4000));
-      }
-      recorder.stop();
-      await stopped;
-      stream.getTracks().forEach(track => track.stop());
-      const blob = new Blob(chunks, { type: mimeType });
-      return await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(blob);
+      return slides.map(([title, body], index) => {
+        context.fillStyle = palette.page;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.fillStyle = palette.accent;
+        context.font = "700 30px Arial";
+        context.fillText("AnGaMa / SMMC", 72, 86);
+        context.fillStyle = palette.muted;
+        context.font = "26px Arial";
+        context.textAlign = "right";
+        context.fillText("Datenschutz · " + (index + 1) + " / " + slides.length, 1208, 86);
+        context.textAlign = "left";
+        context.fillStyle = palette.surface;
+        context.strokeStyle = palette.border;
+        context.lineWidth = 2;
+        context.beginPath();
+        context.roundRect(72, 136, 1136, 358, 16);
+        context.fill();
+        context.stroke();
+        context.fillStyle = palette.ink;
+        context.font = "700 56px Arial";
+        context.fillText(title, 116, 229);
+        context.font = "36px Arial";
+        const lines = wrap(body, 1040);
+        if (lines.length > 4) throw new Error("Slide text exceeds available height");
+        lines.forEach((line, row) => context.fillText(line, 116, 303 + row * 48));
+        const width = (1136 - 12 * (slides.length - 1)) / slides.length;
+        slides.forEach((_, i) => {
+          context.fillStyle = i <= index ? palette.primary : palette.border;
+          context.fillRect(72 + i * (width + 12), 530, width, 8);
+        });
+        return canvas.toDataURL("image/png").split(",")[1];
       });
     });
-    await writeFile(output, Buffer.from(dataUrl.split(",", 2)[1], "base64"));
-    process.stdout.write(`Wrote ${output}\n`);
+
+    // Encode the whole timeline explicitly. Canvas capture can skip static slides
+    // and end the WebM early when the browser throttles background rendering.
+    execFileSync(process.env.FFMPEG || "ffmpeg", [
+      "-hide_banner", "-loglevel", "error", "-y",
+      "-f", "image2pipe", "-framerate", "1/4", "-c:v", "png", "-i", "pipe:0",
+      "-an", "-vf", "fps=12,format=yuv420p", "-c:v", "libvpx-vp9", "-g", "48",
+      "-crf", "18", "-b:v", "0", "-threads", "2", output,
+    ], { input: Buffer.concat(frames.map(frame => Buffer.from(frame, "base64"))) });
+    console.log("Wrote " + output);
   } finally {
     await browser.close();
   }
