@@ -20,7 +20,9 @@ Der manuelle Workflow `.github/workflows/portfolio-deploy.yml` verwendet die vor
 
 Das Onyx-Formular auf `/kontakt` übermittelt Anfragen als JSON per POST an `https://api.byangama.de/api/v1/public/contact`. Der Browser sendet dabei keine Cookies mit und folgt keinen Weiterleitungen. Die Content Security Policy gestattet Verbindungen zur eigenen Seite und zu genau diesem API-Pfad. Für die Veröffentlichung muss die API vorher die Anfragen von `https://byangama.de` einschließlich des CORS-Preflights unterstützen.
 
-Die öffentliche Kontaktadresse steht in `src/content.ts`. Der SMMC-Server legt den Empfänger fest und übergibt die Nachricht per authentifiziertem STRATO-SMTP an das Gmail-Postfach. Änderungen der Adresse müssen im Portfolio, im Backend und in den dazugehörigen Tests abgestimmt werden. Die Versandbestätigung zeigt die Annahme durch den Mailserver an. Die Zustellung im Posteingang bleibt davon unabhängig.
+Die öffentliche Kontaktadresse in `src/content.ts` und der im SMMC-Backend festgelegte Empfänger bleiben `angamavt@gmail.com`. Der SMMC-Server versendet Formularnachrichten per authentifiziertem STRATO-SMTP mit der separaten Absenderadresse `SMMC-Support@byangama.de`. Die geprüfte Adresse aus dem Formular dient als Antwortadresse. Die Versandbestätigung zeigt die Annahme durch den Mailserver an. Die Zustellung im Posteingang bleibt davon unabhängig.
+
+Der Server zählt höchstens fünf gültige Versandversuche pro IP-Adresse innerhalb von 60 Minuten. Ab dem fünften gilt eine volle Stunde Pause. Danach stehen wieder fünf Versuche zur Verfügung. Abgewiesene Anfragen verlängern die Pause nicht. Zusätzlich gelten für das gesamte Formular höchstens 40 Versuche in 15 Minuten. Bei HTTP 429 bleibt der eingegebene Text erhalten. Wenn der Browser die Restzeit in `Retry-After` lesen kann, zeigt das Formular sie auf volle Minuten aufgerundet an.
 
 Die Datei `public/kontakt.php` muss im Build enthalten bleiben. Sie ersetzt die frühere Versandlogik auf dem Webspace und gibt HTTP 410 zurück. Alte Browserfassungen erhalten so einen Fehler und können keine zweite Versandstrecke nutzen.
 

@@ -37,11 +37,13 @@ async function submit() {
       message: message.value,
       website: website.value,
     });
-    if (result === "limited") {
-      error.value = "Zu viele Anfragen. Versuche es in 15 Minuten erneut oder schreib mir direkt per E-Mail.";
-    } else if (result === "invalid") {
+    if (result.status === "limited") {
+      const minutes = result.retryMinutes;
+      const when = minutes === null ? "später" : minutes === 1 ? "in einer Minute" : `in ${minutes} Minuten`;
+      error.value = `Zu viele Anfragen. Versuche es ${when} erneut oder schreib mir direkt per E-Mail. Dein Text bleibt hier erhalten.`;
+    } else if (result.status === "invalid") {
       error.value = "Bitte prüfe deine E-Mail-Adresse und den Nachrichtentext.";
-    } else if (result === "accepted") {
+    } else if (result.status === "accepted") {
       sent.value = true;
       email.value = message.value = "";
     } else {
@@ -94,6 +96,8 @@ async function startOver() {
             Eine Nachricht löst keine automatische Löschung aus.
             <OnyxLink href="/datenloeschung" target="_blank" rel="noopener noreferrer">Anleitung zur Datenlöschung</OnyxLink>
           </p>
+          <p class="detail">Pro IP-Adresse sind fünf gültige Versandversuche innerhalb von 60 Minuten möglich.
+            Nach dem fünften Versuch beginnt eine einstündige Pause.</p>
           <p class="detail">Deine Angaben werden mir per E-Mail zugeschickt. Bitte sende keine Passwörter oder Zugangsdaten.
             <OnyxLink href="/datenschutz#kontakt" target="_blank" rel="noopener noreferrer">Datenschutzhinweise</OnyxLink>
           </p>
