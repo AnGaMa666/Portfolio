@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { OnyxAppLayout, OnyxButton, OnyxLink, OnyxNavBar, OnyxNavItem } from "sit-onyx";
 import { iconArrowSmallUpRight } from "@sit-onyx/icons";
 import ThemePicker from "./ThemePicker.vue";
+import ContactView from "./views/ContactView.vue";
 import HomeView from "./views/HomeView.vue";
 import LegalView from "./views/LegalView.vue";
 import NotFoundView from "./views/NotFoundView.vue";
@@ -28,6 +29,7 @@ const expanded = ref(false);
         </template>
         <OnyxNavItem label="Projekte" link="/#projekte" @click="expanded = false" />
         <OnyxNavItem label="Profile" link="/#profile" @click="expanded = false" />
+        <OnyxNavItem label="Kontakt" link="/kontakt" @click="expanded = false" />
         <OnyxNavItem label="Twitch" :link="{ href: twitchUrl, target: '_blank' }" rel="me noopener noreferrer" />
         <template #globalContextArea>
           <ThemePicker />
@@ -37,6 +39,7 @@ const expanded = ref(false);
 
     <main id="inhalt" tabindex="-1">
       <HomeView v-if="page === 'home'" />
+      <ContactView v-else-if="page === 'kontakt'" />
       <NotFoundView v-else-if="page === 'not-found'" />
       <LegalView v-else :kind="page" />
     </main>
@@ -49,7 +52,8 @@ const expanded = ref(false);
       </div>
       <div class="wrap footer-bottom">
         <span>© {{ year }} AnGaMa</span>
-        <nav aria-label="Rechtliches">
+        <nav aria-label="Kontakt und Rechtliches">
+          <OnyxLink v-if="page !== 'kontakt'" href="/kontakt">Kontakt</OnyxLink>
           <OnyxLink v-if="page !== 'impressum'" href="/impressum">Impressum</OnyxLink>
           <OnyxLink v-if="page !== 'datenschutz'" href="/datenschutz">Datenschutz</OnyxLink>
           <OnyxLink v-if="page !== 'nutzungsbedingungen'" href="/nutzungsbedingungen">Nutzungsbedingungen</OnyxLink>

@@ -1,4 +1,4 @@
-export type Page = "home" | "impressum" | "datenschutz" | "nutzungsbedingungen" | "datenloeschung" | "not-found";
+export type Page = "home" | "kontakt" | "impressum" | "datenschutz" | "nutzungsbedingungen" | "datenloeschung" | "not-found";
 
 export interface Project {
   number: string;
@@ -14,6 +14,7 @@ export interface Profile {
   url: string;
 }
 
+export const contactEmail = "angamavt@gmail.com";
 export const twitchUrl = "https://www.twitch.tv/angama666";
 
 export const projects: readonly Project[] = [

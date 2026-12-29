@@ -19,6 +19,9 @@ for (const file of files) {
   expect((await stat(location)).isFile(), `Missing ${file}`);
 }
 
+const endpoint = await read(contentPath + "kontakt.php");
+expect(endpoint.startsWith("<?php") && endpoint.includes("'angamavt@gmail.com'"), "Missing contact handler or recipient");
+
 const home = await read("index.html");
 const htaccess = await read(contentPath + ".htaccess");
 const robots = await read(contentPath + "robots.txt");
@@ -28,7 +31,7 @@ expect(home.includes('<html lang="de-DE">'), "German document language missing")
 expect(home.includes('data-site="byangama-portfolio"'), "Portfolio marker missing");
 expect(home.includes('https://byangama.de/'), "Canonical URL missing");
 expect(home.includes('<div id="app"></div>'), "Vue mount missing");
-expect(htaccess.includes('RewriteRule ^(impressum|datenschutz|nutzungsbedingungen|datenloeschung)/?$ index.html [L,NC]'), "Vue route rewrites missing");
+expect(htaccess.includes('RewriteRule ^(kontakt|impressum|datenschutz|nutzungsbedingungen|datenloeschung)/?$ index.html [L,NC]'), "Vue route rewrites missing");
 expect(htaccess.includes("Content-Security-Policy") && htaccess.includes("Strict-Transport-Security"), "Security headers missing");
 expect(robots.includes("Sitemap: https://byangama.de/sitemap.xml"), "Robots sitemap missing");
 expect(sitemap.includes("<loc>https://byangama.de/</loc>"), "Homepage sitemap entry missing");
@@ -42,9 +45,13 @@ if (mode === "source") {
   expect(app.includes("<OnyxNavBar") && theme.includes("<OnyxColorSchemeDialog"), "Onyx navigation or theme selection missing");
   expect(homeView.includes("<OnyxCard") && homeView.includes("<OnyxHeadline"), "Onyx homepage components missing");
   expect(homeView.includes('href="https://elchi.dev/de/"') && homeView.indexOf("https://elchi.dev/de/") < homeView.indexOf("https://lurkguard.com/"), "Sponsor order or URL missing");
+  const contactView = await read("src/views/ContactView.vue");
+  expect(contactView.includes("<OnyxForm") && contactView.includes('fetch("/kontakt.php"') && app.includes('link="/kontakt"'),
+    "Contact page or delivery endpoint missing");
   const legalView = await read("src/views/LegalView.vue");
   const content = await read("src/content.ts");
-  for (const route of ["impressum", "datenschutz", "nutzungsbedingungen", "datenloeschung"]) {
+  expect(content.includes('contactEmail = "angamavt@gmail.com"'), "Incorrect public contact address");
+  for (const route of ["kontakt", "impressum", "datenschutz", "nutzungsbedingungen", "datenloeschung"]) {
     expect(app.includes(`href="/${route}"`) && main.includes(`"/${route}": "${route}"`), `Vue route missing: ${route}`);
   }
   expect(homeView.includes("v-for=\"project in projects\"") && homeView.includes("v-for=\"profile in profiles\""), "Vue content lists missing");
@@ -52,7 +59,7 @@ if (mode === "source") {
   const deletionSection = legalView.split("Konto oder weitere Daten löschen lassen")[1]?.split("</section>")[0];
   expect(legalView.includes('href="https://app.byangama.de/account"') && legalView.includes("Löschung prüfen"),
     "Account deletion link missing");
-  expect(deletionSection?.includes('href="mailto:angamavt@gmail.com?subject=SMMC%20L%C3%B6schanfrage">angamavt@gmail.com</OnyxLink>')
+  expect(deletionSection?.includes("contactEmail + '?subject=SMMC%20L%C3%B6schanfrage'") && deletionSection.includes('href="/kontakt?thema=loeschung"')
     && !deletionSection.includes("legal-missing") && !legalView.includes("Für Konto- und Datenlöschung fehlt"),
     "Deletion request contact missing");
   for (const url of ["https://pokedex.byangama.de/", "https://app.byangama.de/", "https://www.twitch.tv/angama666"]) {

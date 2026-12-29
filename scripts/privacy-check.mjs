@@ -54,9 +54,13 @@ for (const [file, contents] of source) {
   }
 }
 
-const placeholders = legal.match(/\[(?:DEINE ANGABE|PRÜFEN):[^\]]+\]/g) || [];
-if (placeholders.length) risks.push(`${placeholders.length} offene Angaben in den Rechtstexten; Impressum und Datenschutz sind nicht freigabefertig.`);
-risks.push("Server-Logs, Auftragsverarbeitung, Backups, Bildrechte und tatsächliche Drittlandflüsse müssen extern belegt werden.");
+// Check the labels and the rendered markers independently. A combined label
+// such as [DEINE ANGABE/PRÜFEN: ...] counts as a single open item.
+const placeholders = legal.match(/\[(?:DEINE ANGABE(?:\/PRÜFEN)?|PRÜFEN):[^\]]+\]/gu) ?? [];
+const markers = legal.match(/<[^>]+\bclass="[^"]*\blegal-missing\b[^"]*"/gu) ?? [];
+if (markers.length !== placeholders.length) problems.push("Markierungen und offene Angaben in den Rechtstexten stimmen nicht überein.");
+if (placeholders.length) risks.push(`${placeholders.length} markierte Stellen in den Rechtstexten. Die Entwürfe sind noch nicht freigegeben.`);
+risks.push("Vertragsunterlagen, zusätzliche Sicherungen, Bildrechte, Löschfristen und tatsächliche Drittlandübermittlungen gesondert belegen.");
 risks.push("Kontrast, Tastaturbedienung und Screenreader-Verhalten brauchen zusätzlich einen manuellen Test im Browser.");
 
 if (live) {
