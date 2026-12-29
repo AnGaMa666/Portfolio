@@ -18,10 +18,10 @@ Der manuelle Workflow `.github/workflows/portfolio-deploy.yml` verwendet die vor
 
 ## Kontaktformular
 
-Die Seite `/kontakt` verwendet Onyx und sendet JSON an `/kontakt.php` auf derselben Domain. Vite kopiert den PHP-Endpunkt aus `public` in den Build. Für die Zustellung muss der Webspace PHP 8 mit der lokalen Mailfunktion und einem beschreibbaren temporären Verzeichnis außerhalb des Webroots bereitstellen. Vite allein führt den Versand nicht aus.
+Das Onyx-Formular auf `/kontakt` übermittelt Anfragen als JSON per POST an `https://api.byangama.de/api/v1/public/contact`. Der Browser sendet dabei keine Cookies mit und folgt keinen Weiterleitungen. Die Content Security Policy gestattet Verbindungen zur eigenen Seite und zu genau diesem API-Pfad. Für die Veröffentlichung muss die API vorher die Anfragen von `https://byangama.de` einschließlich des CORS-Preflights unterstützen.
 
-Der öffentliche Kontakt steht in `src/content.ts`. Die Zieladresse ist in `public/kontakt.php` fest vorgegeben. Bei einer Änderung beide Stellen sowie die Testwerte anpassen. Als technischer Absender dient eine Adresse unter byangama.de. Antworten gehen über `Reply-To` an die geprüfte Adresse aus dem Formular. Es werden keine automatischen Antworten versandt.
+Die öffentliche Kontaktadresse steht in `src/content.ts`. Der SMMC-Server legt den Empfänger fest und übergibt die Nachricht per authentifiziertem STRATO-SMTP an das Gmail-Postfach. Änderungen der Adresse müssen im Portfolio, im Backend und in den dazugehörigen Tests abgestimmt werden. Die Versandbestätigung zeigt die Annahme durch den Mailserver an. Die Zustellung im Posteingang bleibt davon unabhängig.
 
-`node scripts/test-contact.mjs` prüft den Endpunkt mit PHP 8 und einem lokalen Testpostfach. Der Test deaktiviert den echten Mailversand. `PHP_BINARY` kann auf eine separate PHP-Installation zeigen. Eine erfolgreiche Antwort bestätigt die Annahme durch den Mailer. Die tatsächliche Zustellung beim Empfänger lässt sich erst nach der Veröffentlichung prüfen.
+Die Datei `public/kontakt.php` muss im Build enthalten bleiben. Sie ersetzt die frühere Versandlogik auf dem Webspace und gibt HTTP 410 zurück. Alte Browserfassungen erhalten so einen Fehler und können keine zweite Versandstrecke nutzen.
 
-[Hinweise zum Mailversand bei STRATO](https://www.strato.de/faq/webshop/bounce-meldungen-bei-webshops/)
+`node scripts/test-contact.mjs` prüft den Formularversand mit Node.js 24 und simulierten API-Antworten. Die Quellprüfung führt diesen Test automatisch aus. Es werden keine Netzwerkanfragen gestellt oder E-Mails versandt.

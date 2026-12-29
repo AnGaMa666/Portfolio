@@ -3,6 +3,7 @@ import { nextTick, ref } from "vue";
 import { OnyxButton, OnyxCard, OnyxForm, OnyxHeadline, OnyxIcon, OnyxInfoCard, OnyxInput, OnyxLink, OnyxSelect, OnyxTextarea } from "sit-onyx";
 import { iconMail, iconMailRead, iconSend } from "@sit-onyx/icons";
 import { contactEmail } from "../content";
+import { sendContact } from "../contact";
 
 const topics = [
   { value: "allgemein", label: "Allgemeine Anfrage" },
@@ -30,20 +31,17 @@ async function submit() {
   }
   pending.value = true;
   try {
-    const response = await fetch("/kontakt.php", {
-      method: "POST",
-      credentials: "omit",
-      redirect: "error",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email.value.trim(), topic: topic.value, message: message.value.trim(), website: website.value }),
-      signal: AbortSignal.timeout(20000),
+    const result = await sendContact({
+      email: email.value,
+      topic: topic.value,
+      message: message.value,
+      website: website.value,
     });
-    if (response.status === 429) {
+    if (result === "limited") {
       error.value = "Zu viele Anfragen. Versuche es in 15 Minuten erneut oder schreib mir direkt per E-Mail.";
-    } else if (response.status === 422) {
+    } else if (result === "invalid") {
       error.value = "Bitte prüfe deine E-Mail-Adresse und den Nachrichtentext.";
-    } else if (response.ok && response.headers.get("content-type")?.includes("application/json") &&
-      (await response.json()).accepted === true) {
+    } else if (result === "accepted") {
       sent.value = true;
       email.value = message.value = "";
     } else {
