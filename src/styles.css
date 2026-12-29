@@ -37,6 +37,26 @@ a:focus-visible{outline:3px solid #d75638;outline-offset:5px}
 .project-main strong{font-size:clamp(28px,3vw,43px);letter-spacing:-.05em}
 .project-main small{font-size:15px;color:#c9c9c0;line-height:1.4}
 .project-arrow{font-size:28px;text-align:right}
+.support-ad{--gold:#ffd460;margin-top:52px;scroll-margin-top:32px;display:grid;grid-template-columns:16% 1fr auto;grid-template-areas:"logo heading action" "logo copy action";align-items:center;gap:8px 26px;padding:32px clamp(24px,3vw,44px) 32px 0;background:#101113;color:#f4f1e9}
+.studio-logo{grid-area:logo;justify-self:center}
+.studio-logo img{display:block;width:clamp(72px,9vw,104px);height:auto;transition:transform .2s}
+.studio-logo:hover img{transform:scale(1.06)}
+.support-heading{grid-area:heading}
+.support-heading p{margin:0 0 10px;color:var(--gold);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.support-heading h3{margin:0;font-size:clamp(32px,3vw,43px);letter-spacing:-.05em}
+.support-heading small{display:inline-block;font-size:16px;letter-spacing:normal;color:#d4d4cc;font-weight:400}
+.support-ad>p{grid-area:copy;margin:0;font-size:16px;line-height:1.45;text-wrap:balance;color:#d4d4cc}
+.support-action{grid-area:action;display:flex;align-items:center;gap:10px;border-radius:100px;padding:12px 20px;background:var(--gold);color:#101113;font-size:15px;font-weight:700;transition:background .2s}
+.support-action img{filter:brightness(0)}
+.support-action span{font-size:20px;line-height:1}
+.support-action:is(:hover,:focus-visible){background:#fff}
+@media(max-width:720px){
+  .support-ad{grid-template-columns:auto 1fr;grid-template-areas:"logo heading" "copy copy" "action action";gap:18px 14px;padding:clamp(18px,5vw,32px)}
+  .studio-logo img{width:clamp(50px,16vw,76px)}
+  .support-heading p{font-size:10px;letter-spacing:.06em;margin-bottom:5px}
+  .support-heading small{display:block;font-size:15px;margin-top:3px}
+  .support-action{justify-self:start}
+}
 .profiles{padding-top:105px;padding-bottom:126px}
 .profiles .section-head{margin-bottom:74px}
 .profile-links{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #aaa9a0;border-left:1px solid #aaa9a0}
