@@ -19,8 +19,11 @@ for (const file of files) {
   expect((await stat(location)).isFile(), `Missing ${file}`);
 }
 
-const endpoint = await read(contentPath + "kontakt.php");
-expect(endpoint.startsWith("<?php") && endpoint.includes("'angamavt@gmail.com'"), "Missing contact handler or recipient");
+const contactEndpoint = "https://api.byangama.de/api/v1/public/contact";
+const retiredHandler = await read(contentPath + "kontakt.php");
+expect(retiredHandler.startsWith("<?php") && retiredHandler.includes("http_response_code(410)") &&
+  retiredHandler.includes('{"accepted":false}') && !/\bmail\s*\(|@gmail\.com|php:\/\/input/iu.test(retiredHandler),
+  "The retired contact endpoint must return 410 without processing messages");
 
 const home = await read("index.html");
 const htaccess = await read(contentPath + ".htaccess");
@@ -33,6 +36,7 @@ expect(home.includes('https://byangama.de/'), "Canonical URL missing");
 expect(home.includes('<div id="app"></div>'), "Vue mount missing");
 expect(htaccess.includes('RewriteRule ^(kontakt|impressum|datenschutz|nutzungsbedingungen|datenloeschung)/?$ index.html [L,NC]'), "Vue route rewrites missing");
 expect(htaccess.includes("Content-Security-Policy") && htaccess.includes("Strict-Transport-Security"), "Security headers missing");
+expect(htaccess.includes(`connect-src 'self' ${contactEndpoint};`), "Unexpected contact API permissions");
 expect(robots.includes("Sitemap: https://byangama.de/sitemap.xml"), "Robots sitemap missing");
 expect(sitemap.includes("<loc>https://byangama.de/</loc>"), "Homepage sitemap entry missing");
 
@@ -46,8 +50,9 @@ if (mode === "source") {
   expect(homeView.includes("<OnyxCard") && homeView.includes("<OnyxHeadline"), "Onyx homepage components missing");
   expect(homeView.includes('href="https://elchi.dev/de/"') && homeView.indexOf("https://elchi.dev/de/") < homeView.indexOf("https://lurkguard.com/"), "Sponsor order or URL missing");
   const contactView = await read("src/views/ContactView.vue");
-  expect(contactView.includes("<OnyxForm") && contactView.includes('fetch("/kontakt.php"') && app.includes('link="/kontakt"'),
+  expect(contactView.includes("<OnyxForm") && contactView.includes("await sendContact(") && app.includes('link="/kontakt"'),
     "Contact page or delivery endpoint missing");
+  await import("./test-contact.mjs");
   const legalView = await read("src/views/LegalView.vue");
   const content = await read("src/content.ts");
   expect(content.includes('contactEmail = "angamavt@gmail.com"'), "Incorrect public contact address");
@@ -67,7 +72,10 @@ if (mode === "source") {
   }
 } else {
   const entries = await readdir(join(root, "assets"));
-  expect(entries.some((file) => /^index-[\w-]+\.js$/u.test(file)), "Vite JavaScript bundle missing");
+  const bundle = entries.find((file) => /^index-[\w-]+\.js$/u.test(file));
+  expect(bundle, "Vite JavaScript bundle missing");
+  const script = await read(join("assets", bundle));
+  expect(script.includes(contactEndpoint) && !script.includes("/kontakt.php"), "Incorrect contact endpoint in production bundle");
   expect(entries.some((file) => /^index-[\w-]+\.css$/u.test(file)), "Vite CSS bundle missing");
   expect(/\/assets\/index-[\w-]+\.js/u.test(home), "Page does not load the Vue bundle");
   expect((await readdir(root)).filter((file) => file.endsWith(".html")).join() === "index.html", "Unexpected standalone HTML page");
