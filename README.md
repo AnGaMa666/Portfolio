@@ -26,6 +26,6 @@ Die öffentliche Kontaktadresse in `src/content.ts` und der im SMMC-Backend fest
 
 Der Server zählt höchstens fünf gültige Versandversuche pro IP-Adresse innerhalb von 60 Minuten. Ab dem fünften gilt eine volle Stunde Pause. Danach stehen wieder fünf Versuche zur Verfügung. Abgewiesene Anfragen verlängern die Pause nicht. Zusätzlich gelten für das gesamte Formular höchstens 40 Versuche in 15 Minuten. Bei HTTP 429 bleibt der eingegebene Text erhalten. Wenn der Browser die Restzeit in `Retry-After` lesen kann, zeigt das Formular sie auf volle Minuten aufgerundet an.
 
-Die Datei `public/kontakt.php` muss im Build enthalten bleiben. Sie ersetzt die frühere Versandlogik auf dem Webspace und gibt HTTP 410 zurück. Alte Browserfassungen erhalten so einen Fehler und können keine zweite Versandstrecke nutzen.
+Apache beantwortet Anfragen an den früheren Pfad `/kontakt.php` für alle HTTP-Methoden direkt mit HTTP 410 (Gone). Die Regel in `public/.htaccess` steht vor allen Weiterleitungen. Die Prüfung schließt PHP-Dateien in `public/` und `dist/` aus.
 
 `node scripts/test-contact.mjs` prüft den Formularversand mit Node.js 24 und simulierten API-Antworten. Die Quellprüfung führt diesen Test automatisch aus. Es werden keine Netzwerkanfragen gestellt oder E-Mails versandt.
