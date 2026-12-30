@@ -20,10 +20,10 @@ for (const file of files) {
 }
 
 const contactEndpoint = "https://api.byangama.de/api/v1/public/contact";
-const retiredHandler = await read(contentPath + "kontakt.php");
-expect(retiredHandler.startsWith("<?php") && retiredHandler.includes("http_response_code(410)") &&
-  retiredHandler.includes('{"accepted":false}') && !/\bmail\s*\(|@gmail\.com|php:\/\/input/iu.test(retiredHandler),
-  "The retired contact endpoint must return 410 without processing messages");
+const publicFiles = await readdir(join(root, contentPath), { recursive: true });
+for (const file of publicFiles) {
+  expect(!/\.(?:php\d*|phps|pht|phtml|phar)(?:\.|$)/iu.test(file), `Unexpected PHP file: ${file}`);
+}
 
 const home = await read("index.html");
 const htaccess = await read(contentPath + ".htaccess");
@@ -34,6 +34,9 @@ expect(home.includes('<html lang="de-DE">'), "German document language missing")
 expect(home.includes('data-site="byangama-portfolio"'), "Portfolio marker missing");
 expect(home.includes('https://byangama.de/'), "Canonical URL missing");
 expect(home.includes('<div id="app"></div>'), "Vue mount missing");
+const firstRewrite = htaccess.split(/\r?\n/u).map((line) => line.trim()).find((line) => /^Rewrite(?:Rule|Cond)\s/iu.test(line));
+expect(htaccess.includes("RewriteEngine On") && firstRewrite === "RewriteRule ^kontakt\\.php(?:/.*)?$ - [G,NC,L]",
+  "Apache must return 410 for all requests to the retired contact endpoint before redirecting");
 expect(htaccess.includes('RewriteRule ^(kontakt|impressum|datenschutz|nutzungsbedingungen|datenloeschung)/?$ index.html [L,NC]'), "Vue route rewrites missing");
 expect(htaccess.includes("Content-Security-Policy") && htaccess.includes("Strict-Transport-Security"), "Security headers missing");
 expect(htaccess.includes(`connect-src 'self' ${contactEndpoint};`), "Unexpected contact API permissions");
