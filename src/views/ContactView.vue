@@ -65,10 +65,10 @@ async function submit() {
       sent.value = true;
       email.value = message.value = "";
     } else {
-      error.value = "Der Versand ist gerade nicht möglich. Dein Text bleibt hier erhalten. Du kannst mir auch direkt mailen.";
+      error.value = "Das Formular ist gerade nicht verfügbar. Dein Text bleibt hier erhalten. Du kannst mir auch direkt mailen.";
     }
   } catch {
-    error.value = "Der Versand konnte nicht bestätigt werden. Dein Text bleibt hier erhalten.";
+    error.value = "Der Eingang deiner Nachricht konnte nicht bestätigt werden. Dein Text bleibt hier erhalten.";
   } finally {
     pending.value = false;
     await nextTick();
@@ -101,7 +101,7 @@ async function startOver() {
         <div v-if="sent" ref="feedback" class="confirmation" tabindex="-1" role="status">
           <OnyxIcon :icon="iconMailRead" aria-hidden="true" size="48px" />
           <OnyxHeadline is="h2">Danke für deine Nachricht!</OnyxHeadline>
-          <p>Der Mailserver hat deine Nachricht zum Versand angenommen.</p>
+          <p>Deine Nachricht ist in meinem SMMC-Posteingang angekommen.</p>
           <OnyxButton label="Neue Nachricht" mode="outline" @click="startOver" />
         </div>
         <OnyxForm v-else class="fields" :disabled="pending" @submit.prevent="submit">
@@ -119,9 +119,10 @@ async function startOver() {
             Eine Nachricht löst keine automatische Löschung aus.
             <OnyxLink href="/datenloeschung" target="_blank" rel="noopener noreferrer">Anleitung zur Datenlöschung</OnyxLink>
           </p>
-          <p class="detail">Pro IP-Adresse sind fünf gültige Versandversuche innerhalb von 60 Minuten möglich.
-            Nach dem fünften Versuch beginnt eine einstündige Pause.</p>
-          <p class="detail">Deine Angaben werden mir per E-Mail zugeschickt. Bitte sende keine Passwörter oder Zugangsdaten.
+          <p class="detail">Standardmäßig sind fünf Anfragen pro IP-Adresse in 60 Minuten möglich.
+            Ab der fünften gilt eine Stunde Pause.</p>
+          <p class="detail">SMMC speichert deine Nachricht und deine Antwortadresse verschlüsselt in meinem Posteingang.
+            Bitte sende keine Passwörter oder Zugangsdaten.
             <OnyxLink href="/datenschutz#kontakt" target="_blank" rel="noopener noreferrer">Datenschutzhinweise</OnyxLink>
           </p>
           <div v-if="error" ref="feedback" tabindex="-1" role="alert">

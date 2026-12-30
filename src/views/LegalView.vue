@@ -65,9 +65,14 @@ const title = computed(() => ({
         <p>Diese Hinweise gelten für byangama.de, die Web-App unter app.byangama.de und die SMMC-Schnittstelle unter api.byangama.de. Die Identität des Verantwortlichen ist im <OnyxLink href="/impressum">Impressum</OnyxLink> noch zu ergänzen.</p>
         <p>Für Datenschutzanfragen erreichst du mich unter <OnyxLink target="_self" :href="'mailto:' + contactEmail">{{ contactEmail }}</OnyxLink> oder über das <OnyxLink href="/kontakt?thema=datenschutz">Kontaktformular für Datenschutzanfragen</OnyxLink>.</p>
         <OnyxHeadline id="kontakt" is="h3">E-Mail und Kontaktformular</OnyxHeadline>
-        <p>Für die Bearbeitung und Beantwortung deiner Anfrage nutze ich deine E-Mail-Adresse, das Thema und den Inhalt deiner Nachricht. Das Formular übermittelt diese Angaben an den SMMC-Server unter api.byangama.de. Der Server versendet die Nachricht über eine authentifizierte SMTP-Verbindung zu STRATO an mein Gmail-Postfach bei Google. Die Korrespondenz bleibt im Postfach, solange sie für die Bearbeitung, Rückfragen oder bestehende Aufbewahrungspflichten nötig ist.</p>
-        <p>Zum Schutz vor Missbrauch zählt der Server pro IP-Adresse bis zu fünf gültige Versandversuche innerhalb von 60 Minuten. Mit dem fünften Versuch beginnt eine einstündige Pause. Abgewiesene Anfragen verlängern sie nicht. Danach stehen wieder fünf Versuche zur Verfügung.</p>
-        <p>Zusätzlich begrenzt der Server die Gesamtzahl der Versandversuche aller Nutzer innerhalb von 15 Minuten. Für diese Prüfungen hält er Zeitpunkte und eine aus der IP-Adresse abgeleitete Kennung vorübergehend im Arbeitsspeicher. Informationen zu den Zugriffsprotokollen findest du in Abschnitt 2.</p>
+        <p>Das Kontaktformular übermittelt deine E-Mail-Adresse, das gewählte Thema und deine Nachricht an api.byangama.de. Ich nutze die Angaben, um deine Anfrage zu bearbeiten und dir zu antworten. Nur ich als Inhaber kann den Kontaktposteingang in SMMC öffnen.</p>
+        <p>SMMC speichert deine Antwortadresse, den Nachrichtentext und meine Bearbeitungsnotizen verschlüsselt. Zum Eintrag gehören auch Thema, Eingangszeit, Bearbeitungsstand und der Status der E-Mail-Benachrichtigung.</p>
+        <p>Standardmäßig bleiben Anfragen 30 Tage ab Eingang in SMMC. Ich kann die Frist auf bis zu 90 Tage einstellen und einzelne Anfragen früher löschen. Alle 15 Minuten prüft SMMC, welche Einträge abgelaufen sind, und löscht sie.</p>
+        <p>Die Bestätigung im Formular bedeutet, dass deine Nachricht im SMMC-Posteingang angekommen ist. Wenn ich E-Mail-Benachrichtigungen aktiviert habe, sendet SMMC mir zusätzlich eine Kopie mit deiner Antwortadresse über STRATO an mein Gmail-Postfach bei Google. Auch wenn diese E-Mail ausbleibt, kann ich deine Anfrage in SMMC lesen.</p>
+        <p>Direkte E-Mails und Kopien aus dem Formular bleiben im Gmail-Postfach, solange sie für die Bearbeitung, Rückfragen oder bestehende Aufbewahrungspflichten nötig sind. Die automatische Löschung in SMMC betrifft nur den dortigen Eintrag. Hinweise zu Sicherungskopien findest du in Abschnitt 7.</p>
+        <OnyxHeadline is="h3">Schutz vor Missbrauch des Formulars</OnyxHeadline>
+        <p>Standardmäßig sind pro IP-Adresse fünf gültige Anfragen innerhalb von 60 Minuten möglich. Mit der fünften beginnt eine einstündige Pause. Abgewiesene Anfragen verlängern sie nicht. Für alle zusammen gilt zusätzlich ein Limit von 40 Anfragen in 15 Minuten. Ich kann beide Grenzwerte in SMMC anpassen.</p>
+        <p>Für diese Prüfung speichert SMMC Zeitpunkte und eine aus der IP-Adresse abgeleitete pseudonyme Kennung in der Datenbank. Die Zähleinträge laufen spätestens nach zwei Stunden ab. SMMC löscht abgelaufene Einträge bei der nächsten Prüfung oder bei der automatischen Bereinigung alle 15 Minuten. Informationen zu den Zugriffsprotokollen findest du in Abschnitt 2.</p>
       </section>
       <section>
         <OnyxHeadline is="h2">2. Hosting und Seitenaufrufe</OnyxHeadline>
@@ -189,7 +194,7 @@ const title = computed(() => ({
         <p>Öffne in SMMC <OnyxLink target="_self" :with-external-icon="false" href="https://app.byangama.de/account">Mein Konto</OnyxLink> und wähle „Löschung prüfen“. Sichere vorher alle Inhalte, die du behalten möchtest. Sobald du mit deinem Passwort und dem Wort „LÖSCHEN“ bestätigst, entfernt SMMC deine Anmeldung, deine Sitzungen und die Inhalte deiner persönlichen Workspaces dauerhaft aus dem aktiven System. Du verlierst sofort den Zugriff. Bei gemeinsam genutzten eigenen Workspaces musst du zuerst die Verantwortung übertragen.</p>
         <p>Falls eine privilegierte Rolle oder eine Verbindung in einem fremden Workspace die Löschung verhindert, kläre die Zuordnung zuerst. Inhalte anderer Workspaces und technische Referenzen können dort erhalten bleiben. Das betrifft auch die getrennte Sicherheitshistorie.</p>
         <p>Die <OnyxLink target="_self" :with-external-icon="false" href="https://app.byangama.de/kuendigen">Testkündigung</OnyxLink> ist von der Kontolöschung getrennt. Offene Abrechnungsvorgänge können bis zur Bestätigung des Endes und zum Ablauf anwendbarer Aufbewahrungsfristen technische Referenzen behalten. Das gilt auch für erforderliche Belege.</p>
-        <p>Daten in Protokollen, bestehenden Sicherungen und im getrennten Posteingang für Testkündigungen werden nicht gleichzeitig mit dem Konto gelöscht. Weitere Angaben dazu findest du im <OnyxLink href="/datenschutz">Datenschutz</OnyxLink>. Bereits veröffentlichte Inhalte und Daten bei externen Diensten können dort fortbestehen.</p>
+        <p>Die Kontolöschung entfernt Kontaktanfragen, Testkündigungen, Protokolle und bestehende Sicherungen nicht automatisch. Weitere Angaben dazu findest du im <OnyxLink href="/datenschutz">Datenschutz</OnyxLink>. Bereits veröffentlichte Inhalte und Daten bei externen Diensten können dort fortbestehen.</p>
       </section>
       <section>
         <OnyxHeadline is="h2">Verbindung trennen</OnyxHeadline>
@@ -200,7 +205,7 @@ const title = computed(() => ({
         <p>Schreibe von der E-Mail-Adresse deines SMMC-Kontos an
           <OnyxLink target="_self" :href="'mailto:' + contactEmail + '?subject=SMMC%20L%C3%B6schanfrage'">{{ contactEmail }}</OnyxLink> oder nutze das <OnyxLink href="/kontakt?thema=loeschung">Formular für Löschanfragen</OnyxLink>.
           Gib an, ob du dein gesamtes Konto oder nur bestimmte Daten löschen lassen möchtest. Sende keine Passwörter, Zugangstoken oder Ausweiskopien.</p>
-        <p>Wir prüfen deine Anfrage manuell. Der Versand der E-Mail löscht dein Konto noch nicht. Du erhältst eine Rückmeldung zur Löschung und zu möglichen Aufbewahrungspflichten.</p>
+        <p>Ich prüfe deine Anfrage manuell. Das Absenden der Anfrage löst keine automatische Kontolöschung aus. Du erhältst eine Rückmeldung zur Löschung und zu möglichen Aufbewahrungspflichten.</p>
       </section>
     </template>
 
