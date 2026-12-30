@@ -1,5 +1,22 @@
 import assert from "node:assert/strict";
-import { sendContact } from "../src/contact.ts";
+import { hasAttachment, sendContact } from "../src/contact.ts";
+
+function transfer(values = {}, items = [], files = []) {
+  return { types: Object.keys(values), items, files, getData: type => values[type] ?? "" };
+}
+
+assert.equal(hasAttachment(null), false);
+assert.equal(hasAttachment(transfer({ "text/plain": "Hallo!" })), false);
+assert.equal(hasAttachment(transfer({ "text/plain": "Hallo!", "text/html": "<b>Hallo!</b>" })), false);
+assert.equal(hasAttachment(transfer({ "text/plain": "Grüße", "text/rtf": "{\\rtf1 Gruesse}" })), false);
+assert.equal(hasAttachment(transfer({ Files: "" })), true);
+assert.equal(hasAttachment(transfer({}, [], [new File(["Inhalt"], "notiz.txt")])), true);
+assert.equal(hasAttachment(transfer({ "text/plain": "Dateiname" }, [{ kind: "file", type: "application/pdf" }])), true);
+assert.equal(hasAttachment(transfer({ "image/png": "" })), true);
+assert.equal(hasAttachment(transfer({ "text/html": '<img src="bild.png">' })), true);
+assert.equal(hasAttachment(transfer({
+  "text/html": '<img src="bild.png">', "text/uri-list": "bild.png", "text/plain": "bild.png",
+})), true);
 
 const originalFetch = globalThis.fetch;
 const input = {

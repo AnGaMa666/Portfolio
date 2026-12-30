@@ -18,6 +18,8 @@ Der manuelle Workflow `.github/workflows/portfolio-deploy.yml` verwendet die vor
 
 ## Kontaktformular
 
+Das Formular nimmt nur Klartext an. Es blockiert Dateien und Bilder beim Einfügen und Ablegen und erhält den bisherigen Entwurf. Die Textfelder übernehmen aus formatiertem Text die Klartextfassung. Der Browser lädt keine Anhänge hoch.
+
 Das Onyx-Formular auf `/kontakt` übermittelt Anfragen als JSON per POST an `https://api.byangama.de/api/v1/public/contact`. Der Browser sendet dabei keine Cookies mit und folgt keinen Weiterleitungen. Die Content Security Policy gestattet Verbindungen zur eigenen Seite und zu genau diesem API-Pfad. Für die Veröffentlichung muss die API vorher die Anfragen von `https://byangama.de` einschließlich des CORS-Preflights unterstützen.
 
 Die öffentliche Kontaktadresse in `src/content.ts` und der im SMMC-Backend festgelegte Empfänger bleiben `angamavt@gmail.com`. Der SMMC-Server versendet Formularnachrichten per authentifiziertem STRATO-SMTP mit der separaten Absenderadresse `SMMC-Support@byangama.de`. Die geprüfte Adresse aus dem Formular dient als Antwortadresse. Die Versandbestätigung zeigt die Annahme durch den Mailserver an. Die Zustellung im Posteingang bleibt davon unabhängig.
