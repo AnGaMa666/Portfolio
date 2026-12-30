@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { nextTick, ref } from "vue";
+import { nextTick, onMounted, onUnmounted, ref } from "vue";
 import { OnyxButton, OnyxCard, OnyxForm, OnyxHeadline, OnyxIcon, OnyxInfoCard, OnyxInput, OnyxLink, OnyxSelect, OnyxTextarea } from "sit-onyx";
 import { iconMail, iconMailRead, iconSend } from "@sit-onyx/icons";
 import { contactEmail } from "../content";
-import { sendContact } from "../contact";
+import { hasAttachment, sendContact } from "../contact";
 
 const topics = [
   { value: "allgemein", label: "Allgemeine Anfrage" },
@@ -19,11 +19,29 @@ const website = ref("");
 const pending = ref(false);
 const sent = ref(false);
 const error = ref("");
+const attachmentBlocked = ref(false);
 const feedback = ref<HTMLElement>();
 const formArea = ref<HTMLElement>();
 
+function guardTransfer(event: ClipboardEvent | DragEvent) {
+  if (!hasAttachment("clipboardData" in event ? event.clipboardData : event.dataTransfer)) return;
+  event.preventDefault();
+  if (event.type !== "dragover") attachmentBlocked.value = true;
+}
+
+// A file dropped just outside the card must not replace the page and its draft.
+onMounted(() => {
+  window.addEventListener("dragover", guardTransfer, true);
+  window.addEventListener("drop", guardTransfer, true);
+});
+onUnmounted(() => {
+  window.removeEventListener("dragover", guardTransfer, true);
+  window.removeEventListener("drop", guardTransfer, true);
+});
+
 async function submit() {
   if (pending.value || sent.value) return;
+  attachmentBlocked.value = false;
   error.value = "";
   if (!message.value.trim() || !email.value.trim() || !topic.value) {
     error.value = "Bitte gib deine E-Mail-Adresse, ein Thema und eine Nachricht ein.";
@@ -60,6 +78,7 @@ async function submit() {
 
 async function startOver() {
   sent.value = false;
+  attachmentBlocked.value = false;
   topic.value = "allgemein";
   await nextTick();
   formArea.value?.querySelector<HTMLInputElement>("input[type=email]")?.focus();
@@ -77,7 +96,7 @@ async function startOver() {
       </OnyxLink>
     </header>
 
-    <div ref="formArea">
+    <div ref="formArea" @paste.capture="guardTransfer" @input.capture="attachmentBlocked = false">
       <OnyxCard class="sheet">
         <div v-if="sent" ref="feedback" class="confirmation" tabindex="-1" role="status">
           <OnyxIcon :icon="iconMailRead" aria-hidden="true" size="48px" />
@@ -91,6 +110,10 @@ async function startOver() {
           <OnyxSelect v-model="topic" label="Thema" list-label="Thema auswählen" :options="topics" required hide-clear-icon />
           <OnyxTextarea v-model="message" label="Nachricht" name="message" required :rows="6"
             :maxlength="{ max: 3000, strict: true }" placeholder="Worum geht es?" />
+          <div v-if="attachmentBlocked" role="alert">
+            <OnyxInfoCard color="warning">Dateien und Bilder lassen sich hier nicht anhängen. Dein Text bleibt erhalten.</OnyxInfoCard>
+          </div>
+          <p v-else class="detail">Nur Text, keine Anhänge.</p>
           <input v-model="website" type="text" name="website" hidden autocomplete="off" tabindex="-1" aria-hidden="true" />
           <p v-if="topic === 'loeschung'" class="detail">Nutze die E-Mail-Adresse deines SMMC-Kontos.
             Eine Nachricht löst keine automatische Löschung aus.
